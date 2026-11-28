@@ -1,0 +1,6 @@
+{
+  "name": "단어 퀴즈 스튜디오",
+  "description": "초·중등학생을 위한 어두운 밤하늘 테마의 영어 단어 객관식 퀴즈 웹앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
