@@ -4,11 +4,46 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function resolveSiteOrigin(): string {
+  const raw =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    process.env.VERCEL_BRANCH_URL ||
+    process.env.VERCEL_URL ||
+    process.env.APP_URL ||
+    '';
+  const trimmed = raw.trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return '';
+  }
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      {
+        name: 'resolve-opengraph-origin',
+        transformIndexHtml(html: string): string {
+          const origin = resolveSiteOrigin();
+          if (!origin) {
+            return html;
+          }
+          return html
+            .replace(
+              '</head>',
+              `    <link rel="canonical" href="${origin}/" />\n    <meta property="og:url" content="${origin}/" />\n  </head>`
+            )
+            .replaceAll(
+              'content="/assets/aistudio/Gemini_Generated_Image_j1bym2j1bym2j1by_824c6a21.png"',
+              `content="${origin}/assets/aistudio/Gemini_Generated_Image_j1bym2j1bym2j1by_824c6a21.png"`
+            );
+        },
+      },
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.

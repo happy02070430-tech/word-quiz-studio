@@ -246,6 +246,220 @@ function CoverConstellationEmblem() {
   );
 }
 
+function NightSkyBackdrop() {
+  const stars = [
+    { left: '8%', top: '12%', delay: '0s', size: 'h-1 w-1' },
+    { left: '19%', top: '28%', delay: '0.8s', size: 'h-1.5 w-1.5' },
+    { left: '34%', top: '9%', delay: '1.5s', size: 'h-1 w-1' },
+    { left: '66%', top: '14%', delay: '0.4s', size: 'h-1.5 w-1.5' },
+    { left: '83%', top: '22%', delay: '1.2s', size: 'h-1 w-1' },
+    { left: '91%', top: '42%', delay: '2.1s', size: 'h-1.5 w-1.5' },
+    { left: '12%', top: '68%', delay: '1.8s', size: 'h-1 w-1' },
+    { left: '76%', top: '76%', delay: '0.9s', size: 'h-1 w-1' },
+    { left: '48%', top: '86%', delay: '2.4s', size: 'h-1.5 w-1.5' },
+  ];
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+    >
+      {stars.map((star, idx) => (
+        <span
+          key={idx}
+          className={`animate-twinkle absolute rounded-full bg-sky-200 ${star.size}`}
+          style={{
+            left: star.left,
+            top: star.top,
+            animationDelay: star.delay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function StageEncounterBar({
+  streak,
+  hasShield,
+  specialStage,
+  isAnswered,
+  isCorrect,
+  shieldSavedLastMiss,
+}: {
+  readonly streak: number;
+  readonly hasShield: boolean;
+  readonly specialStage: SpecialStageType;
+  readonly isAnswered: boolean;
+  readonly isCorrect: boolean;
+  readonly shieldSavedLastMiss: boolean;
+}) {
+  const feverSteps = Math.min(streak, 4);
+  const targetColor =
+    isAnswered && isCorrect
+      ? '#34D399'
+      : isAnswered && !isCorrect
+        ? '#FB7185'
+        : specialStage === 'boss'
+          ? '#FBBF24'
+          : specialStage === 'meteor'
+            ? '#38BDF8'
+            : '#94A3B8';
+
+  return (
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-700/80 bg-slate-900/70 px-3.5 py-2.5">
+      <div className="flex items-center gap-2.5">
+        <div className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 32 32"
+            className="h-7 w-7"
+            fill="none"
+          >
+            {hasShield && (
+              <circle
+                cx="16"
+                cy="16"
+                r="14"
+                stroke="#34D399"
+                strokeWidth="1.8"
+                strokeDasharray="3 2"
+              />
+            )}
+            <circle cx="16" cy="13" r="6.5" fill="#E2E8F0" />
+            <rect x="12" y="10.5" width="8" height="5" rx="2.5" fill="#0F172A" />
+            <circle cx="14.5" cy="13" r="0.9" fill="#38BDF8" />
+            <circle cx="17.5" cy="13" r="0.9" fill="#38BDF8" />
+            <path d="M10 25c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" fill="#38BDF8" />
+          </svg>
+        </div>
+        <div>
+          <p className="text-xs font-bold text-white">
+            {shieldSavedLastMiss
+              ? '실드 방어 성공'
+              : hasShield
+                ? '탐험가 (실드 보호)'
+                : '별빛 탐험가'}
+          </p>
+          <p className="text-[11px] font-medium text-slate-400 tabular-nums">
+            {streak >= 4
+              ? '피버 x2.0 활성화'
+              : streak >= 2
+                ? '콤보 보너스 활성'
+                : '도전 진행 중'}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-1 items-center justify-center gap-1.5 px-1 sm:max-w-[190px]">
+        {[1, 2, 3, 4].map((step) => {
+          const lit = feverSteps >= step;
+          const barColor = !lit
+            ? 'bg-slate-700/80'
+            : step === 4
+              ? 'bg-sky-400'
+              : step === 3
+                ? 'bg-emerald-400'
+                : 'bg-amber-400';
+          return (
+            <div
+              key={step}
+              className={`h-2 flex-1 rounded-full transition-colors duration-150 ${barColor}`}
+            />
+          );
+        })}
+      </div>
+
+      <div className="flex items-center gap-2.5">
+        <div className="text-right">
+          <p
+            className="text-xs font-bold"
+            style={{ color: targetColor }}
+          >
+            {isAnswered && isCorrect
+              ? '스테이지 클리어'
+              : isAnswered && !isCorrect
+                ? '도전 실패'
+                : specialStage === 'boss'
+                  ? '보스 수호별 (2배)'
+                  : specialStage === 'meteor'
+                    ? '별똥별 찬스 (2배)'
+                    : '목표 별'}
+          </p>
+          <p className="text-[11px] text-slate-400">
+            {isAnswered && isCorrect
+              ? '별빛 획득 완료'
+              : specialStage === 'boss'
+                ? '최종 관문'
+                : '정답을 맞춰 돌파'}
+          </p>
+        </div>
+
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700 bg-slate-800">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 32 32"
+            className="h-7 w-7"
+            fill="none"
+          >
+            {specialStage === 'boss' && (
+              <path
+                d="M10 8l3-3 3 2.5L19 5l3 3"
+                stroke="#FBBF24"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            )}
+            <path
+              d="M16 7l2.6 5.3 5.9.9-4.3 4.1 1 5.9L16 20.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.9L16 7z"
+              fill={targetColor}
+              fillOpacity={isAnswered && !isCorrect ? 0.25 : 0.9}
+              stroke={targetColor}
+              strokeWidth="1.4"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResultMedalSvg({ accuracy }: { readonly accuracy: number }) {
+  const medalColor =
+    accuracy >= 85 ? '#FBBF24' : accuracy >= 60 ? '#38BDF8' : '#34D399';
+  const medalTitle =
+    accuracy >= 85 ? '골드' : accuracy >= 60 ? '실버' : '도전';
+
+  return (
+    <div className="flex items-center gap-2.5">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 44 44"
+        className="h-11 w-11 shrink-0"
+        fill="none"
+      >
+        <path d="M15 4h14l-3 11h-8L15 4z" fill="#0284C7" />
+        <circle
+          cx="22"
+          cy="26"
+          r="13"
+          fill="#0F172A"
+          stroke={medalColor}
+          strokeWidth="2.5"
+        />
+        <path
+          d="M22 18l2.3 4.7 5.2.8-3.8 3.6.9 5.2L22 29.8l-4.6 2.5.9-5.2-3.8-3.6 5.2-.8L22 18z"
+          fill={medalColor}
+        />
+      </svg>
+      <span className="text-xs font-bold text-slate-200">
+        {medalTitle} 메달
+      </span>
+    </div>
+  );
+}
+
 function ResultConstellationArt({
   results,
 }: {
@@ -396,6 +610,42 @@ export default function App() {
 
   const accuracy =
     answeredTotal > 0 ? Math.round((correctCount / answeredTotal) * 100) : 0;
+
+  useEffect(() => {
+    try {
+      const origin = window.location.origin;
+      const pageUrl = `${origin}${window.location.pathname}`;
+      const ogImageUrl = `${origin}/assets/aistudio/Gemini_Generated_Image_j1bym2j1bym2j1by_824c6a21.png`;
+
+      let canonical = document.querySelector('link[rel="canonical"]');
+      if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonical);
+      }
+      canonical.setAttribute('href', pageUrl);
+
+      let ogUrl = document.querySelector('meta[property="og:url"]');
+      if (!ogUrl) {
+        ogUrl = document.createElement('meta');
+        ogUrl.setAttribute('property', 'og:url');
+        document.head.appendChild(ogUrl);
+      }
+      ogUrl.setAttribute('content', pageUrl);
+
+      const ogImage = document.querySelector('meta[property="og:image"]');
+      if (ogImage) {
+        ogImage.setAttribute('content', ogImageUrl);
+      }
+
+      const twitterImage = document.querySelector('meta[name="twitter:image"]');
+      if (twitterImage) {
+        twitterImage.setAttribute('content', ogImageUrl);
+      }
+    } catch {
+      // Ignore DOM metadata errors in restricted environments
+    }
+  }, []);
 
   useEffect(() => {
     if (showResetConfirm) {
@@ -919,8 +1169,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-slate-900 text-slate-100">
-      <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-between gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6">
+    <div className="relative min-h-screen w-full bg-slate-900 text-slate-100">
+      <NightSkyBackdrop />
+      <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-between gap-4 px-4 py-4 sm:gap-5 sm:px-6 sm:py-6">
         <header className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1342,6 +1593,10 @@ export default function App() {
             <section
               aria-label="영어 단어 문제 스테이지"
               className={`w-full rounded-2xl border p-5 sm:p-7 ${
+                isAnswered && !isCorrect && !shieldSavedLastMiss
+                  ? 'animate-card-shake '
+                  : ''
+              }${
                 specialStage === 'boss'
                   ? 'border-amber-400/60 bg-slate-800/95'
                   : specialStage === 'meteor'
@@ -1349,6 +1604,31 @@ export default function App() {
                     : 'border-slate-700/80 bg-slate-800/90'
               }`}
             >
+              <StageEncounterBar
+                streak={streak}
+                hasShield={hasShield}
+                specialStage={specialStage}
+                isAnswered={isAnswered}
+                isCorrect={isCorrect}
+                shieldSavedLastMiss={shieldSavedLastMiss}
+              />
+
+              {isSpeedActive && (
+                <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                  <div
+                    className={`h-full origin-left rounded-full transition-transform duration-300 ease-linear ${
+                      timeLeft <= 3
+                        ? 'bg-rose-400'
+                        : timeLeft <= 6
+                          ? 'bg-amber-400'
+                          : 'bg-sky-400'
+                    }`}
+                    style={{
+                      transform: `scaleX(${timeLeft / SPEED_SECONDS_PER_QUESTION})`,
+                    }}
+                  />
+                </div>
+              )}
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 space-y-1.5">
                   <p className="text-xs font-medium text-slate-300 sm:text-sm">
@@ -1527,7 +1807,7 @@ export default function App() {
 
               <div aria-live="polite" className="mt-5">
                 {isAnswered && (
-                  <div className="space-y-3 border-t border-slate-700/80 pt-5">
+                  <div className="animate-pop-badge space-y-3 border-t border-slate-700/80 pt-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
@@ -1645,7 +1925,10 @@ export default function App() {
                   )}
                 </div>
 
-                <ResultConstellationArt results={stageResults} />
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  <ResultMedalSvg accuracy={accuracy} />
+                  <ResultConstellationArt results={stageResults} />
+                </div>
               </div>
 
               <div className="mt-5 grid grid-cols-2 gap-4 border-y border-slate-700/80 py-5 sm:grid-cols-4">
